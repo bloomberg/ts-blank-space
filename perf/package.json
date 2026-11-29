@@ -1,14 +1,14 @@
 {
     "type": "module",
     "dependencies": {
-        "@babel/core": "^7.25.2",
-        "@babel/plugin-transform-typescript": "^7.25.2",
-        "@swc/core": "^1.7.11",
-        "@swc/wasm": "^1.7.11",
-        "@swc/wasm-typescript": "^1.7.11",
-        "esbuild": "^0.25.0",
-        "esbuild-wasm": "^0.23.0",
-        "sucrase": "^3.34.0"
+        "@babel/core": "^8.1.4",
+        "@babel/plugin-transform-typescript": "^8.1.4",
+        "@swc/core": "^1.16.22",
+        "@swc/wasm": "^1.16.22",
+        "@swc/wasm-typescript": "^1.16.22",
+        "esbuild": "^0.28.2",
+        "esbuild-wasm": "^0.28.2",
+        "sucrase": "^3.35.1"
     },
     "scripts": {
         "this": "node ./this.js ./checker.txt 100",
