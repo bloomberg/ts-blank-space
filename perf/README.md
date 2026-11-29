@@ -19,6 +19,8 @@ You will also need to install https://github.com/sharkdp/hyperfine
 
 ## Results
 
+Results last updated: 2024-09-13
+
 -   Node.js v20.11.1
 -   Apple M2 Pro 32GB
 -   1 file read done using `node:fs`
