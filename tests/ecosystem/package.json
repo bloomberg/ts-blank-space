@@ -7,7 +7,7 @@
         "esbuild": "^0.23.0",
         "prettier": "^3.3.3",
         "terser": "^5.31.3",
-        "ts-blank-space-lkg": "npm:ts-blank-space@^0.3.3333"
+        "ts-blank-space-lkg": "npm:ts-blank-space@^0.10.1"
     },
     "imports": {
         "#r": "ts-blank-space-lkg/register"
