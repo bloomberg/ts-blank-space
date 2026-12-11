@@ -178,10 +178,6 @@ function visitVariableStatement(node: ts.VariableStatement): VisitResult {
  * `new Set<string>()` | `foo<string>()`
  */
 function visitCallOrNewExpression(node: ts.NewExpression | ts.CallExpression): VisitResult {
-    if (node.kind === SK.CallExpression && !node.questionDotToken && endsOptionalChain(node.expression)) {
-        onError && onError(node.expression);
-        return VISITED_JS;
-    }
     visitor(node.expression);
     if (node.typeArguments) {
         blankGenerics(node, node.typeArguments, /*startWithParen*/ false);
@@ -199,10 +195,6 @@ function visitCallOrNewExpression(node: ts.NewExpression | ts.CallExpression): V
  * foo<T>`tagged template`
  */
 function visitTaggedTemplate(node: ts.TaggedTemplateExpression): VisitResult {
-    if (endsOptionalChain(node.tag)) {
-        onError && onError(node.tag);
-        return VISITED_JS;
-    }
     visitor(node.tag);
     if (node.typeArguments) {
         blankGenerics(node, node.typeArguments, /*startWithParen*/ false);
@@ -223,7 +215,7 @@ function visitAccessExpression(node: ts.AccessExpression): VisitResult {
 }
 
 /**
- * `a?.b<T>` followed by `.c`, `[c]`, `(c)` or a template.
+ * `a?.b<T>` followed by `.c` or `[c]`.
  * The instantiation expression ends the optional chain, so TypeScript emits `(a?.b).c`.
  * Erasing only `<T>` would give `a?.b.c`, which continues the chain instead.
  * `a?.b<T>?.c` is fine: a new chain starts there either way.
