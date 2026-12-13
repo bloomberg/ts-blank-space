@@ -673,7 +673,9 @@ function visitFunctionLikeDeclaration(node: ts.FunctionLikeDeclaration, kind: ts
 
 function spansLines(a: number, b: number): boolean {
     for (let i = a; i < b; i++) {
-        if (src.charCodeAt(i) === 10 /* \n */) return true;
+        const c = src.charCodeAt(i);
+        // `\r` on its own is also a line break, and blanking keeps it
+        if (c === 10 /* \n */ || c === 13 /* \r */) return true;
     }
     return false;
 }

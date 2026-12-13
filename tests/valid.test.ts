@@ -56,6 +56,36 @@ it("handles `=>` on new line", (t) => {
     assert.deepEqual(evaluatedCode, [[1]], "evaluated JavaScript matches the semantics of the original TypeScript");
 });
 
+it("handles `\\r` line breaks in arrow function type annotations", () => {
+    const onError = mock.fn();
+    const tsInput = [
+        `function f() {`,
+        `    return <T>`,
+        `    (a: T) => a;`,
+        `}`,
+        `const g = (a: string): Array<`,
+        `    string`,
+        `> => [a];`,
+        "",
+    ].join("\r");
+    const jsOutput = tsBlankSpace(tsInput, onError);
+    assert.equal(onError.mock.callCount(), 0, "there should be no errors");
+    assert.equal(
+        jsOutput,
+        [
+            `function f() {`,
+            `    return (  `,
+            `     a   ) => a;`,
+            `}`,
+            `const g = (a                 `,
+            `          `,
+            `) => [a];`,
+            "",
+        ].join("\r"),
+    );
+    assert.equal(typeof new Function(`${jsOutput}; return f();`)(), "function");
+});
+
 it("handles blanking surrogate pairs", () => {
     const onError = mock.fn();
     const tsInput = `function f(): "\ud83d\udca5" {}`;
