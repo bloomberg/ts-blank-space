@@ -157,6 +157,8 @@ function innerVisitor(node: ts.Node, kind: ts.SyntaxKind): VisitResult {
         case SK.IndexSignature: blankStatement(node); return VISIT_BLANKED;
         case SK.TaggedTemplateExpression: return visitTaggedTemplate(node as ts.TaggedTemplateExpression);
         case SK.TypeAssertionExpression: return visitLegacyTypeAssertion(node as ts.TypeAssertion);
+        case SK.JsxSelfClosingElement:
+        case SK.JsxOpeningElement: return visitJsxOpeningLikeElement(node as ts.JsxOpeningLikeElement);
     }
 
     return node.forEachChild(visitor, visitUnknownNodeArray) || VISITED_JS;
@@ -200,6 +202,18 @@ function visitTaggedTemplate(node: ts.TaggedTemplateExpression): VisitResult {
         blankGenerics(node, node.typeArguments, /*startWithParen*/ false);
     }
     visitor(node.template);
+    return VISITED_JS;
+}
+
+/**
+ * `<C<T> />` | `<C<T>>...</C>`
+ */
+function visitJsxOpeningLikeElement(node: ts.JsxOpeningLikeElement): VisitResult {
+    visitor(node.tagName);
+    if (node.typeArguments) {
+        blankGenerics(node, node.typeArguments, /*startWithParen*/ false);
+    }
+    visitor(node.attributes);
     return VISITED_JS;
 }
 

@@ -115,6 +115,28 @@ it("TSX is preserved in the output", () => {
     assert.equal(jsxOutput, "const elm = <div>{x          }</div>;\n");
 });
 
+it("TSX element type arguments are erased", () => {
+    const onError = mock.fn();
+    const tsxInput = [
+        `const a = <C<string> p="" />;`,
+        `const b = <C<string, number>>{x as string}</C>;`,
+        `const c = <C<Array<string>> p={<D<number> />} />;`,
+        "",
+    ].join("\n");
+    const tsxSource = ts.createSourceFile("input.tsx", tsxInput, ts.ScriptTarget.ESNext, false, ts.ScriptKind.TSX);
+    const jsxOutput = blankSourceFile(tsxSource, onError);
+    assert.equal(onError.mock.callCount(), 0, "there should be no errors");
+    assert.equal(
+        jsxOutput,
+        [
+            `const a = <C         p="" />;`,
+            `const b = <C                >{x          }</C>;`,
+            `const c = <C                p={<D         />} />;`,
+            "",
+        ].join("\n"),
+    );
+});
+
 // Easy to miss this case as it's only a single character
 it("handles variable definite assignment assertions", () => {
     const onError = mock.fn();
