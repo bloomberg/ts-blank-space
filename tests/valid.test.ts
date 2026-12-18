@@ -2,7 +2,8 @@ import { it, mock } from "node:test";
 import assert from "node:assert";
 import * as fs from "node:fs";
 import { join } from "node:path";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import { API as TSAPI } from "typescript/sync";
 import { casesDir, outputForInput, testFixture } from "./fixture/helpers.js";
 import tsBlankSpace, { blankSourceFile } from "../src/index.ts";
 
@@ -106,11 +107,20 @@ it("allows declared global augmentation value", () => {
     assert.equal(jsOutput, "                 \n");
 });
 
+function blankTsx(tsxInput: string, onError: (n: ts.Node) => void): string {
+    const api = new TSAPI();
+    try {
+        const tsxFile = api.createSourceFile("input.tsx", tsxInput, { scriptKind: ts.ScriptKind.TSX });
+        return blankSourceFile(tsxFile.sourceFile, onError);
+    } finally {
+        api.close();
+    }
+}
+
 it("TSX is preserved in the output", () => {
     const onError = mock.fn();
     const tsxInput = `const elm = <div>{x as string}</div>;\n`;
-    const tsxSource = ts.createSourceFile("input.tsx", tsxInput, ts.ScriptTarget.ESNext, false, ts.ScriptKind.TSX);
-    const jsxOutput = blankSourceFile(tsxSource, onError);
+    const jsxOutput = blankTsx(tsxInput, onError);
     assert.equal(onError.mock.callCount(), 0, "there should be no errors");
     assert.equal(jsxOutput, "const elm = <div>{x          }</div>;\n");
 });
@@ -123,8 +133,7 @@ it("TSX element type arguments are erased", () => {
         `const c = <C<Array<string>> p={<D<number> />} />;`,
         "",
     ].join("\n");
-    const tsxSource = ts.createSourceFile("input.tsx", tsxInput, ts.ScriptTarget.ESNext, false, ts.ScriptKind.TSX);
-    const jsxOutput = blankSourceFile(tsxSource, onError);
+    const jsxOutput = blankTsx(tsxInput, onError);
     assert.equal(onError.mock.callCount(), 0, "there should be no errors");
     assert.equal(
         jsxOutput,

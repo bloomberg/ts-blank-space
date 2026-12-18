@@ -106,11 +106,12 @@ export function blankSourceFile(ts: typescript.SourceFile, onError?: (node) => v
 ```
 
 ```javascript
-import ts from "typescript";
+import { API } from "typescript/sync";
 import { blankSourceFile } from "ts-blank-space";
 
-const ast = ts.createSourceFile(...);
-console.log(blankSourceFile(ast));
+const api = new API();
+const { sourceFile } = api.createSourceFile(...);
+console.log(blankSourceFile(sourceFile));
 ```
 
 ## Node.js Loader
@@ -121,7 +122,7 @@ console.log(blankSourceFile(ast));
 # Install (one time):
 $ npm install --save-dev ts-blank-space
 
-# Example usage (Node.js >= v18.20):
+# Example usage (Node.js >= v20.16):
 $ node --import ts-blank-space/register ./path/to/your/file.ts
 ```
 
@@ -252,13 +253,15 @@ When unsupported syntax is encountered, `ts-blank-space` will call the optional 
 By default, `ts-blank-space` will parse the file assuming `.ts`. If the original file contains JSX syntax, then the [parsing should be done manually](#bring-your-own-ast). There is a TSX example in [`valid.test.ts`](./tests/valid.test.ts).
 
 ```typescript
-import ts from "typescript";
+import { ScriptKind } from "typescript/ast";
+import { API } from "typescript/sync";
 import { blankSourceFile } from "ts-blank-space";
 
 ...
 
-const tsxSource = ts.createSourceFile("input.tsx", tsxInput, ts.ScriptTarget.ESNext, false, ts.ScriptKind.TSX);
-const jsxOutput = blankSourceFile(tsxSource, onError);
+const tsxFile = api.createSourceFile("input.tsx", tsxInput, { scriptKind: ScriptKind.TSX });
+const jsxOutput = blankSourceFile(tsxFile.sourceFile, onError);
+tsxFile.dispose();
 ```
 
 ## Ensuring ESM output

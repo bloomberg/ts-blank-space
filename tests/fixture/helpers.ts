@@ -1,28 +1,23 @@
 import * as fs from "node:fs";
 import assert from "node:assert";
 import { mock } from "node:test";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import { API as TSAPI } from "typescript/sync";
 import { join, relative, resolve } from "node:path";
 import tsBlankSpace from "../../src/index.ts";
 
 const __dirname = import.meta.dirname;
+const api = new TSAPI();
 
 export const casesDir = join(__dirname, "cases");
 const outputDir = join(__dirname, "output");
 
-/**
- * @param {string} inputPath
- */
-export function outputForInput(inputPath) {
+export function outputForInput(inputPath: string) {
     const rel = relative(casesDir, inputPath);
     return resolve(outputDir, rel.slice(0, -".ts".length)) + ".js";
 }
 
-/**
- * @param {string} fixturePath
- * @param {string} expectedOutputPath
- */
-export function testFixture(fixturePath, expectedOutputPath) {
+export function testFixture(fixturePath: string, expectedOutputPath: string) {
     const updateMsg = "(`npm run fixtures` to update)";
     const input = fs.readFileSync(fixturePath, "utf-8");
     const expectedOutput = fs.readFileSync(expectedOutputPath, "utf-8");
@@ -43,14 +38,18 @@ export function testFixture(fixturePath, expectedOutputPath) {
     assertValidOutput(latestOutput);
 }
 
-/**
- * @param {string} jsString
- * @param {string} tsString
- */
-function assertIdentifiersAreAligned(jsString, tsString) {
-    const tsSource = ts.createSourceFile("input.ts", tsString, ts.ScriptTarget.ESNext, false, ts.ScriptKind.TS);
-    const jsSource = ts.createSourceFile("output.js", jsString, ts.ScriptTarget.ESNext, false, ts.ScriptKind.JS);
+function assertIdentifiersAreAligned(jsString: string, tsString: string) {
+    const tsFile = api.createSourceFile("input.ts", tsString, { scriptKind: ts.ScriptKind.TS });
+    const jsFile = api.createSourceFile("output.js", jsString, { scriptKind: ts.ScriptKind.JS });
+    try {
+        assertIdentifiersAreAlignedWorker(jsFile.sourceFile, tsFile.sourceFile, tsString);
+    } finally {
+        tsFile.dispose();
+        jsFile.dispose();
+    }
+}
 
+function assertIdentifiersAreAlignedWorker(jsSource: ts.SourceFile, tsSource: ts.SourceFile, tsString: string) {
     let sawIdentifiers = false;
     jsSource.forEachChild(function visit(n) {
         if (n.kind === ts.SyntaxKind.Identifier) {
@@ -77,16 +76,15 @@ function assertIdentifiersAreAligned(jsString, tsString) {
     assert(sawIdentifiers);
 }
 
-function assertValidOutput(jsString) {
-    const { diagnostics } = ts.transpileModule(jsString, {
+function assertValidOutput(jsString: string) {
+    const { diagnostics } = api.transpileModule(jsString, {
         fileName: "input.js",
         reportDiagnostics: true,
         compilerOptions: {
-            target: ts.ScriptTarget.ESNext,
             allowJs: true,
         },
     });
     if (diagnostics && diagnostics.length) {
-        throw new Error("output is not valid JavaScript: " + diagnostics[0].messageText);
+        throw new Error("output is not valid JavaScript: " + diagnostics[0].text);
     }
 }
