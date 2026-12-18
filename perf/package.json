@@ -8,7 +8,8 @@
         "@swc/wasm-typescript": "^1.16.22",
         "esbuild": "^0.28.2",
         "esbuild-wasm": "^0.28.2",
-        "sucrase": "^3.35.1"
+        "sucrase": "^3.35.1",
+        "ts-blank-space": "^0.10.1"
     },
     "scripts": {
         "this": "node ./this.js ./checker.txt 100",

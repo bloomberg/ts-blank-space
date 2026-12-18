@@ -1,7 +1,7 @@
 {
     "name": "ts-blank-space",
-    "description": "A small, fast, pure JavaScript type-stripper that uses the official TypeScript parser.",
-    "version": "0.10.1",
+    "description": "A small, fast type-stripper that uses the official TypeScript parser.",
+    "version": "1.0.0",
     "license": "Apache-2.0",
     "homepage": "https://bloomberg.github.io/ts-blank-space",
     "contributors": [
@@ -19,11 +19,11 @@
         "./register": "./loader/register.js"
     },
     "engines": {
-        "node": ">=18.0.0"
+        "node": ">=20.16.0"
     },
     "types": "./out/index.d.ts",
     "dependencies": {
-        "typescript": "5.1.6 - 6.0.x"
+        "typescript": "^7.1.1-rc"
     },
     "imports": {
         "#r": "ts-blank-space-lkg/register"
