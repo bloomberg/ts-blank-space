@@ -501,16 +501,7 @@ function assertionChainWouldChangeBinaryGrouping(node: ts.AsExpression | ts.Sati
         return false;
     }
 
-    const nextToken = scanRange(node.end, ast.end, () => {
-        const token = scanner.scan();
-        // The scanner returns a lone `>` for `>>`/`>>>` (so the parser can
-        // close nested generics), but here a following `>` means the next
-        // operator is a shift, which outranks relational operators.
-        if (token === SK.GreaterThanToken && src[scanner.getTokenEnd()] === ">") {
-            return SK.GreaterThanGreaterThanToken;
-        }
-        return token;
-    });
+    const nextToken = scanRange(node.end, ast.end, scanNextOperatorToken);
     const basePrecedence = getBinaryOperatorPrecedence(baseExpr.operatorToken.kind);
     const nextPrecedence = getBinaryOperatorPrecedence(nextToken);
     if (basePrecedence === undefined || nextPrecedence === undefined) {
@@ -835,6 +826,17 @@ function endPosOfToken(token: ts.SyntaxKind): number {
         }
     }
     return scanner.getTokenEnd();
+}
+
+function scanNextOperatorToken(): ts.SyntaxKind {
+    const token = scanner.scan();
+    // The scanner returns a lone `>` for `>>`/`>>>` (so the parser can
+    // close nested generics), but here a following `>` means the next
+    // operator is a shift, which outranks relational operators.
+    if (token === SK.GreaterThanToken && src.charCodeAt(scanner.getTokenEnd()) === 62 /* > */) {
+        return SK.GreaterThanGreaterThanToken;
+    }
+    return token;
 }
 
 /** > */
