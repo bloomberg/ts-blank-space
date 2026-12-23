@@ -831,12 +831,8 @@ function endPosOfToken(token: ts.SyntaxKind): number {
 function scanNextOperatorToken(): ts.SyntaxKind {
     const token = scanner.scan();
     // The scanner returns a lone `>` for `>>`/`>>>` (so the parser can
-    // close nested generics), but here a following `>` means the next
-    // operator is a shift, which outranks relational operators.
-    if (token === SK.GreaterThanToken && src.charCodeAt(scanner.getTokenEnd()) === 62 /* > */) {
-        return SK.GreaterThanGreaterThanToken;
-    }
-    return token;
+    // close nested generics); re-scan so a shift operator is seen as one.
+    return token === SK.GreaterThanToken ? scanner.reScanGreaterToken() : token;
 }
 
 /** > */
