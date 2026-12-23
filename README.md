@@ -2,7 +2,7 @@
     <img src="assets/ts-blank-space.png" width="728" alt="'ts-blank-space' as a logo. the 'ts' is in TypeScript blue and the 'blank-space' is in JavaScript orange" />
 </a>
 
-A small, fast, pure JavaScript type-stripper that uses the official TypeScript parser.
+A small, fast type-stripper that uses the official TypeScript parser.
 
 [![npm Badge](https://img.shields.io/npm/v/ts-blank-space.svg)](https://www.npmjs.com/package/ts-blank-space)
 
@@ -46,18 +46,12 @@ The benefits of this library are:
 
 -   It is fast
     -   See [`./perf`](./perf/) folder for a micro-benchmark
-        -   Only 4 times slower than a native multi-threaded transformer
-        -   Fastest compared to non-native (JavaScript or Wasm)
     -   No new JavaScript code is generated; instead, it re-uses slices of the existing source string
     -   This is particularly true if your program is already generating the TypeScript `SourceFile` object, because it can [be reused](#bring-your-own-ast) -- and producing the AST is the most time consuming part.
--   100% JavaScript runtime
-    -   No [Wasm](https://webassembly.org)
-    -   No [native-addons](https://nodejs.org/api/addons.html)
-    -   No [child process](https://nodejs.org/api/child_process.html)
 -   It is small
     -   Around 800 lines of code and one dependency ([`TypeScript`](https://www.npmjs.com/package/typescript))
     -   By doing so little, the code should be relatively easy to maintain
--   Delegates the parsing to the [official TypeScript parser](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API)
+-   Delegates the parsing to the [official TypeScript parser](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)
 -   No need for additional SourceMap processing; see ["where are my SourceMaps?"](#where-are-my-sourcemaps)
 
 :information_source: Not all TypeScript syntax is supported (see [unsupported syntax](#unsupported-syntax)). There is also no down-leveling; the JavaScript is preserved as is.
@@ -106,11 +100,12 @@ export function blankSourceFile(ts: typescript.SourceFile, onError?: (node) => v
 ```
 
 ```javascript
-import ts from "typescript";
+import { API } from "typescript/sync";
 import { blankSourceFile } from "ts-blank-space";
 
-const ast = ts.createSourceFile(...);
-console.log(blankSourceFile(ast));
+const api = new API();
+const { sourceFile } = api.createSourceFile(...);
+console.log(blankSourceFile(sourceFile));
 ```
 
 ## Node.js Loader
@@ -121,7 +116,7 @@ console.log(blankSourceFile(ast));
 # Install (one time):
 $ npm install --save-dev ts-blank-space
 
-# Example usage (Node.js >= v18.20):
+# Example usage (Node.js >= v20.16):
 $ node --import ts-blank-space/register ./path/to/your/file.ts
 ```
 
@@ -252,13 +247,15 @@ When unsupported syntax is encountered, `ts-blank-space` will call the optional 
 By default, `ts-blank-space` will parse the file assuming `.ts`. If the original file contains JSX syntax, then the [parsing should be done manually](#bring-your-own-ast). There is a TSX example in [`valid.test.ts`](./tests/valid.test.ts).
 
 ```typescript
-import ts from "typescript";
+import { ScriptKind } from "typescript/ast";
+import { API } from "typescript/sync";
 import { blankSourceFile } from "ts-blank-space";
 
 ...
 
-const tsxSource = ts.createSourceFile("input.tsx", tsxInput, ts.ScriptTarget.ESNext, false, ts.ScriptKind.TSX);
-const jsxOutput = blankSourceFile(tsxSource, onError);
+const tsxFile = api.createSourceFile("input.tsx", tsxInput, { scriptKind: ScriptKind.TSX });
+const jsxOutput = blankSourceFile(tsxFile.sourceFile, onError);
+tsxFile.dispose();
 ```
 
 ## Ensuring ESM output

@@ -2,7 +2,7 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert";
 import * as fs from "node:fs";
 import { join } from "node:path";
-import ts from "typescript";
+import { API as TSAPI, ModuleDetectionKind, ModuleKind, ScriptTarget } from "typescript/sync";
 import tsBlankSpace from "../../src/index.ts";
 import * as prettier from "prettier";
 import * as terser from "terser";
@@ -10,7 +10,8 @@ import * as esbuild from "esbuild";
 import * as babel from "@babel/parser";
 
 const __dirname = import.meta.dirname;
-const typescriptCompilerCasesDir = join(__dirname, "typescript", "tests", "cases", "compiler");
+const api = new TSAPI();
+const typescriptCompilerCasesDir = join(__dirname, "typescript", "tsc", "testdata", "tests", "cases", "compiler");
 
 let i = 0;
 
@@ -87,20 +88,19 @@ async function sameEmit(source: string, t: TestContext, filename: string, multip
         return;
     }
 
-    const tsOut = ts.transpileModule(source, {
+    const tsOut = api.transpileModule(source, {
         reportDiagnostics: true,
         compilerOptions: {
             verbatimModuleSyntax: true,
             useDefineForClassFields: true,
-            moduleDetection: ts.ModuleDetectionKind.Force,
-            target: ts.ScriptTarget.ESNext,
-            module: ts.ModuleKind.ES2022,
+            moduleDetection: ModuleDetectionKind.Force,
+            target: ScriptTarget.ESNext,
+            module: ModuleKind.ES2022,
             sourceMap: false,
         },
     });
     if (tsOut.diagnostics?.length) {
-        const msg = tsOut.diagnostics[0].messageText;
-        t.skip("TS errored: " + (typeof msg === "string" ? msg : msg?.messageText));
+        t.skip("TS errored: " + tsOut.diagnostics[0].text);
         return;
     }
     let nope = false;
@@ -124,7 +124,7 @@ async function sameEmit(source: string, t: TestContext, filename: string, multip
     }
 }
 
-function tidyLines(input) {
+function tidyLines(input: string) {
     return input
         .split("\n")
         .filter((line) => line !== "export {};")

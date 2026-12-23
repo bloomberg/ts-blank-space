@@ -1,7 +1,7 @@
 import { it, mock } from "node:test";
 import assert from "node:assert";
 import tsBlankSpace from "../src/index.ts";
-import ts from "typescript";
+import * as ts from "typescript/ast/is";
 
 it("errors on enums", () => {
     const onError = mock.fn();
@@ -47,7 +47,7 @@ function errorCallbackToModuleDeclarationNames(onError: import("node:test").Mock
     return onError.mock.calls.map(({ arguments: [node] }) => {
         assert(ts.isModuleDeclaration(node));
         assert(ts.isIdentifier(node.name));
-        return node.name.escapedText.toString();
+        return node.name.text;
     });
 }
 
@@ -142,6 +142,14 @@ it("errors on declared legacy modules", () => {
     const out = tsBlankSpace(`declare module M {}\n`, onError);
     assert.equal(onError.mock.callCount(), 1);
     assert.equal(out, "declare module M {}\n");
+});
+
+it("errors on instantiated modules named global", () => {
+    const onError = mock.fn();
+    const input = `namespace global { export const x = 1; }\nmodule global { export const y = 2; }\n`;
+    const out = tsBlankSpace(input, onError);
+    assert.equal(onError.mock.callCount(), 2);
+    assert.equal(out, input);
 });
 
 it("errors on non-instantiated legacy modules", () => {
