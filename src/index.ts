@@ -616,7 +616,7 @@ function visitFunctionLikeDeclaration(node: ts.FunctionLikeDeclaration, kind: ts
         visitor(nodeName);
     }
 
-    // `method?`, comes before `<T>`. BlankString expects ranges in source order.
+    // `method?`
     node.questionToken && blankExact(node.questionToken);
 
     let moveOpenParen = false;
