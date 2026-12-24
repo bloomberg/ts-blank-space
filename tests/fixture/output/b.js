@@ -41,6 +41,14 @@ let g          ,
 (class {
     optionalMethod (v     ) {}
 //                ^
+    optionalGeneric    (v   )    { return v }
+//                 ^^^^  ^^^ ^^^
+    optionalMultiLine (
+                       
+         
+         
+      v   ) {}
+//  ^  ^^^
 });
 
 (function f0(

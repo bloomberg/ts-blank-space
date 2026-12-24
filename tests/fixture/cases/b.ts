@@ -41,6 +41,14 @@ let g: Box<any>,
 (class {
     optionalMethod?(v: any) {}
 //                ^
+    optionalGeneric?<T>(v: T): T { return v }
+//                 ^^^^  ^^^ ^^^
+    optionalMultiLine?<
+//                   ^^
+        T
+//      ^
+    >(v: T) {}
+//  ^  ^^^
 });
 
 (function f0(
