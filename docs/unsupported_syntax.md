@@ -193,6 +193,7 @@ Then applies the following rules:
 -   If `OP2` has **lower precedence** than `OP1`, erasing keeps grouping unchanged, so the assertion is erased.
 -   If `OP2` has **equal precedence**, erasure is usually safe, except for cases that are not safely associative (for example `**`).
 -   The same check applies to chained assertions like `expr as A as B` and `expr satisfies A as B`.
+-   If the asserted expression is unary (for example `-a as T ** b`) and `OP2` is `**`, `onError` is called because `-a ** b` is a syntax error in JavaScript.
 
 Supported (safe to erase) example:
 

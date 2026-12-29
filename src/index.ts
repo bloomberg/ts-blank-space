@@ -497,6 +497,11 @@ function assertionChainWouldChangeBinaryGrouping(node: ts.AsExpression | ts.Sati
         baseExpr = baseExpr.expression;
     }
 
+    if (isUnaryOperatorExpression(baseExpr)) {
+        // `-a as T ** b` is `(-a) ** b`, without the parentheses it is a SyntaxError.
+        return scanRange(node.end, ast.end, scanNextOperatorToken) === SK.AsteriskAsteriskToken;
+    }
+
     if (!tslib.isBinaryExpression(baseExpr)) {
         return false;
     }
@@ -517,6 +522,25 @@ function assertionChainWouldChangeBinaryGrouping(node: ts.AsExpression | ts.Sati
         return baseExpr.operatorToken.kind === SK.AsteriskAsteriskToken || nextToken === SK.AsteriskAsteriskToken;
     }
 
+    return false;
+}
+
+/**
+ * Unary expressions that JavaScript does not allow as the left operand of `**`.
+ * `++a` and `--a` are allowed.
+ */
+function isUnaryOperatorExpression(node: ts.Expression): boolean {
+    switch (node.kind) {
+        case SK.PrefixUnaryExpression: {
+            const { operator } = node as ts.PrefixUnaryExpression;
+            return operator !== SK.PlusPlusToken && operator !== SK.MinusMinusToken;
+        }
+        case SK.TypeOfExpression:
+        case SK.VoidExpression:
+        case SK.DeleteExpression:
+        case SK.AwaitExpression:
+            return true;
+    }
     return false;
 }
 

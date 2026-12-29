@@ -338,6 +338,43 @@ it("covers assertion-chain binary precedence error cases across operators", () =
     runErrorCase(`1 + 1 as unknown * 2`, "targeted higher-precedence operator");
 });
 
+it("errors on assertion between a unary expression and `**`", () => {
+    // TypeScript parses `-a as T ** b` as `(-a) ** b`.
+    // Erasing only `as T` would give `-a ** b`, which is a SyntaxError.
+    const errorCases = [
+        `-a as T ** b;`,
+        `+a satisfies T ** b;`,
+        `~a as T ** b;`,
+        `!a as T ** b;`,
+        `-a as unknown as T ** b;`,
+        `-a as T /* comment */ ** b;`,
+        `typeof a as T ** b;`,
+        `void a as T ** b;`,
+        `delete a.b as T ** b;`,
+        `async () => await a as T ** b;`,
+    ];
+    for (const tsInput of errorCases) {
+        const onError = mock.fn();
+        const jsOutput = tsBlankSpace(tsInput, onError);
+        assert.equal(onError.mock.callCount(), 1, tsInput);
+        assert.equal(jsOutput, tsInput);
+    }
+
+    const validCases = [
+        [`(-a as T) ** b;`, `(-a     ) ** b;`],
+        [`-a as T * b;`, `-a      * b;`],
+        [`a ** -b as T;`, `a ** -b     ;`],
+        [`++a as T ** b;`, `++a      ** b;`],
+        [`a-- as T ** b;`, `a--      ** b;`],
+    ];
+    for (const [tsInput, expected] of validCases) {
+        const onError = mock.fn();
+        const jsOutput = tsBlankSpace(tsInput, onError);
+        assert.equal(onError.mock.callCount(), 0, tsInput);
+        assert.equal(jsOutput, expected);
+    }
+});
+
 it("errors on `satisfies` expression that would change operator precedence", () => {
     const onError = mock.fn();
     const tsInput = `1+1 satisfies T / 2`;
