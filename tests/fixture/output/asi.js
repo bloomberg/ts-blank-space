@@ -162,6 +162,9 @@ class ContextualModifierNamesNoASI {
     "set"         
 //       ^^^^^^^^^
     c() {}
+    static         = 1
+//        ^^^^^^^^
+    d() {}
 }
 
 // Semi-colon preservation rules
