@@ -26,18 +26,18 @@ it("errors on parameter properties", () => {
     const onError = mock.fn();
     const out = tsBlankSpace(
         `
-        class C {
-            constructor(public a, private b, protected c, readonly d) {}
+        class C extends B {
+            constructor(public a, private b, protected c, readonly d, override e) { super(); }
         }
     `,
         onError,
     );
-    assert.equal(onError.mock.callCount(), 4);
+    assert.equal(onError.mock.callCount(), 5);
     assert.equal(
         out,
         `
-        class C {
-            constructor(public a, private b, protected c, readonly d) {}
+        class C extends B {
+            constructor(public a, private b, protected c, readonly d, override e) { super(); }
         }
     `,
     );
