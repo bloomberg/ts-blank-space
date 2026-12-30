@@ -36,3 +36,12 @@ const c = async (
     throw(  
  v   )=>v;
 });
+
+// Return type on the next line, with parentheses inside the parameters:
+// the closing `)` of the parameters moves to the end of the return type
+const d = (x = (1) 
+           ) => x;
+//  ^^^^^^^)
+const e = (x                     , y = 2 
+         ) => x(y);
+//  ^^^^^)

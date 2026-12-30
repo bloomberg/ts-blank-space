@@ -162,6 +162,9 @@ class ContextualModifierNamesNoASI {
     "set"?: number
 //       ^^^^^^^^^
     c() {}
+    static: number = 1
+//        ^^^^^^^^
+    d() {}
 }
 
 // Semi-colon preservation rules
@@ -175,3 +178,216 @@ let b
 
 function foo() {}
 interface K {}
+
+// Code written without semicolons: erasing TypeScript must not join the
+// statements or class members either side of it.
+
+    foo
+    import type { T0 } from "./foo"
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    [foo].map(String)
+
+    foo
+    type T1 = 1
+//  ;^^^^^^^^^^
+    [foo].map(String)
+
+    foo
+    type T2<U> = U[]
+//  ;^^^^^^^^^^^^^^^
+    +foo
+
+    foo
+    interface I1 {}
+//  ;^^^^^^^^^^^^^^
+    -foo
+
+    foo
+    interface I2 { m(): void }
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^
+    /re/.test("re")
+
+    foo
+    declare const d1: number
+//  ;^^^^^^^^^^^^^^^^^^^^^^^
+    <T,>(t: T) => t
+//  ^^^^  ^^^
+
+    foo
+    declare let d2: number
+//  ;^^^^^^^^^^^^^^^^^^^^^
+    `t`
+
+    foo
+    declare function f1(): void
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^^
+    [foo]
+
+    foo
+    declare class C1 {}
+//  ;^^^^^^^^^^^^^^^^^^
+    `t`
+
+    foo
+    declare enum E1 {}
+//  ;^^^^^^^^^^^^^^^^^
+    +foo
+
+    foo
+    declare namespace N1 {}
+//  ;^^^^^^^^^^^^^^^^^^^^^^
+    -foo
+
+    foo
+    namespace N2 {}
+//  ;^^^^^^^^^^^^^^
+    [foo]
+
+    foo
+    namespace N3 { type X = 1 }
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^^
+    /re/.test("re")
+
+    foo
+    export type T3 = 1
+//  ;^^^^^^^^^^^^^^^^^
+    <T,>(t: T): T => t
+//  ^^^^  ^^^ ^^^
+
+    foo
+    export interface I3 {}
+//  ;^^^^^^^^^^^^^^^^^^^^^
+    `t`
+
+    foo
+    export declare const d3: number
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    (foo)
+
+    foo
+    export type { T1 }
+//  ;^^^^^^^^^^^^^^^^^
+    [foo]
+
+    foo
+    export type * from "./foo"
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^
+    +foo
+
+    foo
+    declare module "m" {}
+//  ;^^^^^^^^^^^^^^^^^^^^
+    -foo
+
+    foo
+    declare global {}
+//  ;^^^^^^^^^^^^^^^^
+    (foo)
+
+    foo
+    type T4 = 1
+//  ;^^^^^^^^^^
+    interface I4 {}
+//  ;^^^^^^^^^^^^^^
+    [foo]
+
+// The statement before the newline ends with erased syntax
+    let asNumber = foo as number
+//                    ;^^^^^^^^^
+    [asNumber]
+
+    asNumber = foo satisfies number
+//                ;^^^^^^^^^^^^^^^^
+    `t`
+
+    let conditional = foo ? foo : foo as number
+//                                   ;^^^^^^^^^
+    (conditional)
+
+    let asArray = foo as unknown as number[]
+//                    ^^^^^^^^^^;^^^^^^^^^^^
+    [asArray]
+
+// TypeScript reads these as one expression, so no `;` is added
+    let nonNull = foo!
+//                   ^
+    (foo)
+
+    let instantiated = String<number>
+//                           ^^^^^^^^
+    (foo)
+
+function body() {
+    foo
+    type T = 1
+//  ;^^^^^^^^^
+    [foo].map(String)
+
+    foo
+    interface I {}
+//  ;^^^^^^^^^^^^^
+    /re/.test("re")
+
+    let asNumber = foo as number
+//                    ;^^^^^^^^^
+    [asNumber]
+}
+
+{
+    foo
+    type T = 1
+//  ;^^^^^^^^^
+    `t`
+
+    foo
+    interface I {}
+//  ;^^^^^^^^^^^^^
+    <T,>(t: T) => t
+//  ^^^^  ^^^
+}
+
+abstract class Members {
+    foo = 1
+    declare b: number
+//  ;^^^^^^^^^^^^^^^^
+    [Symbol.iterator]() {}
+
+    c = 1
+    abstract d: number
+//  ;^^^^^^^^^^^^^^^^^
+    *generator() {}
+
+    e = 1
+    private declare f: number
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^
+    in = 1
+
+    g = 1
+    method(): void
+//  ;^^^^^^^^^^^^^
+    instanceof = 1
+}
+
+class ContextualModifierNamesNoSemicolons {
+    get: number
+//     ;^^^^^^^
+    "foo" = 1
+    set: number
+//     ;^^^^^^^
+    1 = 1
+    static: number
+//        ;^^^^^^^
+    #b = 1
+}
+
+class OptionalContextualModifierNamesNoSemicolons {
+    get?: number
+//     ;^^^^^^^^
+    accessor c = 1
+    set!: number
+//     ;^^^^^^^^
+    async d() {}
+    static?: number
+//        ;^^^^^^^^
+    static {}
+}

@@ -162,6 +162,9 @@ class ContextualModifierNamesNoASI {
     "set"         
 //       ^^^^^^^^^
     c() {}
+    static         = 1
+//        ^^^^^^^^
+    d() {}
 }
 
 // Semi-colon preservation rules
@@ -175,3 +178,216 @@ let b
 
 function foo() {}
 ;             
+
+// Code written without semicolons: erasing TypeScript must not join the
+// statements or class members either side of it.
+
+    foo
+    ;                              
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    [foo].map(String)
+
+    foo
+    ;          
+//  ;^^^^^^^^^^
+    [foo].map(String)
+
+    foo
+    ;               
+//  ;^^^^^^^^^^^^^^^
+    +foo
+
+    foo
+    ;              
+//  ;^^^^^^^^^^^^^^
+    -foo
+
+    foo
+    ;                         
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^
+    /re/.test("re")
+
+    foo
+    ;                       
+//  ;^^^^^^^^^^^^^^^^^^^^^^^
+        (t   ) => t
+//  ^^^^  ^^^
+
+    foo
+    ;                     
+//  ;^^^^^^^^^^^^^^^^^^^^^
+    `t`
+
+    foo
+    ;                          
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^^
+    [foo]
+
+    foo
+    ;                  
+//  ;^^^^^^^^^^^^^^^^^^
+    `t`
+
+    foo
+    ;                 
+//  ;^^^^^^^^^^^^^^^^^
+    +foo
+
+    foo
+    ;                      
+//  ;^^^^^^^^^^^^^^^^^^^^^^
+    -foo
+
+    foo
+    ;              
+//  ;^^^^^^^^^^^^^^
+    [foo]
+
+    foo
+    ;                          
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^^
+    /re/.test("re")
+
+    foo
+    ;                 
+//  ;^^^^^^^^^^^^^^^^^
+        (t   )    => t
+//  ^^^^  ^^^ ^^^
+
+    foo
+    ;                     
+//  ;^^^^^^^^^^^^^^^^^^^^^
+    `t`
+
+    foo
+    ;                              
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    (foo)
+
+    foo
+    ;                 
+//  ;^^^^^^^^^^^^^^^^^
+    [foo]
+
+    foo
+    ;                         
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^^
+    +foo
+
+    foo
+    ;                    
+//  ;^^^^^^^^^^^^^^^^^^^^
+    -foo
+
+    foo
+    ;                
+//  ;^^^^^^^^^^^^^^^^
+    (foo)
+
+    foo
+    ;          
+//  ;^^^^^^^^^^
+    ;              
+//  ;^^^^^^^^^^^^^^
+    [foo]
+
+// The statement before the newline ends with erased syntax
+    let asNumber = foo;         
+//                    ;^^^^^^^^^
+    [asNumber]
+
+    asNumber = foo;                
+//                ;^^^^^^^^^^^^^^^^
+    `t`
+
+    let conditional = foo ? foo : foo;         
+//                                   ;^^^^^^^^^
+    (conditional)
+
+    let asArray = foo           ;           
+//                    ^^^^^^^^^^;^^^^^^^^^^^
+    [asArray]
+
+// TypeScript reads these as one expression, so no `;` is added
+    let nonNull = foo 
+//                   ^
+    (foo)
+
+    let instantiated = String        
+//                           ^^^^^^^^
+    (foo)
+
+function body() {
+    foo
+    ;         
+//  ;^^^^^^^^^
+    [foo].map(String)
+
+    foo
+    ;             
+//  ;^^^^^^^^^^^^^
+    /re/.test("re")
+
+    let asNumber = foo;         
+//                    ;^^^^^^^^^
+    [asNumber]
+}
+
+{
+    foo
+    ;         
+//  ;^^^^^^^^^
+    `t`
+
+    foo
+    ;             
+//  ;^^^^^^^^^^^^^
+        (t   ) => t
+//  ^^^^  ^^^
+}
+
+         class Members {
+    foo = 1
+    ;                
+//  ;^^^^^^^^^^^^^^^^
+    [Symbol.iterator]() {}
+
+    c = 1
+    ;                 
+//  ;^^^^^^^^^^^^^^^^^
+    *generator() {}
+
+    e = 1
+    ;                        
+//  ;^^^^^^^^^^^^^^^^^^^^^^^^
+    in = 1
+
+    g = 1
+    ;             
+//  ;^^^^^^^^^^^^^
+    instanceof = 1
+}
+
+class ContextualModifierNamesNoSemicolons {
+    get;       
+//     ;^^^^^^^
+    "foo" = 1
+    set;       
+//     ;^^^^^^^
+    1 = 1
+    static;       
+//        ;^^^^^^^
+    #b = 1
+}
+
+class OptionalContextualModifierNamesNoSemicolons {
+    get;        
+//     ;^^^^^^^^
+    accessor c = 1
+    set;        
+//     ;^^^^^^^^
+    async d() {}
+    static;        
+//        ;^^^^^^^^
+    static {}
+}
