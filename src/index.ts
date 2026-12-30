@@ -581,6 +581,7 @@ const unsupportedParameterModifiers = new Set([
     SK.ProtectedKeyword,
     SK.PrivateKeyword,
     SK.ReadonlyKeyword,
+    SK.OverrideKeyword,
 ]);
 
 /**
