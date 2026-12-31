@@ -861,7 +861,6 @@ function blankExact(n: ts.Node): void {
 function blankStatement(n: ts.Node): void {
     if (semicolonNeeded) {
         str.blankButStartWithSemi(n.getStart(ast), n.end);
-        // A second `;` would be an empty statement, which ends a directive prologue
         semicolonNeeded = false;
     } else {
         str.blank(n.getStart(ast), n.end);
