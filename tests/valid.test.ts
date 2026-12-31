@@ -211,6 +211,31 @@ export {}
     assert.equal(jsOutput, expectedOutput);
 });
 
+it("Preserves strict directive after a directive and several type declarations", () => {
+    const tsInput = `
+    function foo() {
+        "use foo"
+        interface I {}
+        type T = 1
+        "use strict"
+        return 1;
+    }
+    `;
+    const expectedOutput = `
+    function foo() {
+        "use foo"
+        ;${"             "}
+${"                  "}
+        "use strict"
+        return 1;
+    }
+    `;
+    const onError = mock.fn();
+    const jsOutput = tsBlankSpace(tsInput, onError);
+    assert.equal(onError.mock.callCount(), 0, "there should be no errors");
+    assert.equal(jsOutput, expectedOutput);
+});
+
 it("Preserves nested strict directive after a type declaration", () => {
     const tsInput = `
     function foo() {
